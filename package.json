@@ -12,6 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
+    "footprint:capture": "node scripts/footprint-check.mjs capture",
+    "footprint:compare": "node scripts/footprint-check.mjs compare",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
