@@ -30,7 +30,8 @@ describe('teacherPhotoEditAttribute', () => {
 
   it('points at the published document photo field in Draft Mode', async () => {
     draft.on = true
-    expect(await teacherPhotoEditAttribute(teacher)).toBe('id=abc123;type=teacher;path=photo')
+    // base is required by the overlay's decoder (valibot schema: baseUrl non-empty)
+    expect(await teacherPhotoEditAttribute(teacher)).toBe('id=abc123;type=teacher;path=photo;base=%2F')
   })
 
   it('is undefined in Draft Mode when the document id is missing', async () => {

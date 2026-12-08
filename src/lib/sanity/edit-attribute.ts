@@ -7,5 +7,5 @@ import { isDraftMode } from '@/lib/sanity/draft'
  */
 export async function teacherPhotoEditAttribute(teacher: { _id?: string }): Promise<string | undefined> {
   if (!teacher._id || !(await isDraftMode())) return undefined
-  return `id=${teacher._id.replace(/^drafts\./, '')};type=teacher;path=photo`
+  return `id=${teacher._id.replace(/^drafts\./, '')};type=teacher;path=photo;base=%2F`
 }
