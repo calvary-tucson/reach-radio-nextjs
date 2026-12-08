@@ -21,6 +21,8 @@ import { THEME_INIT_SCRIPT } from '@/lib/theme/init-script'
 import { FALLBACK_STREAM_URL, FALLBACK_OG_IMAGE, WEB_AUDIO_STREAM_URL } from '@/lib/constants'
 import { detectMobileApp } from '@/lib/utils/mobile-app'
 import { RouteAnnouncer } from '@/components/bridge/RouteAnnouncer'
+import { draftMode } from 'next/headers'
+import { PreviewOnlyInStudio } from '@/components/preview/PreviewOnlyInStudio'
 import './globals.css'
 
 export const viewport: Viewport = {
@@ -136,6 +138,13 @@ async function LayoutFooter() {
   )
 }
 
+async function PreviewTools() {
+  // Dormant by default: no token means no draftMode() call and nothing rendered.
+  if (!process.env.SANITY_API_READ_TOKEN) return null
+  const { isEnabled } = await draftMode()
+  return isEnabled ? <PreviewOnlyInStudio /> : null
+}
+
 export default function RootLayout({
   children,
   modal,
@@ -179,6 +188,9 @@ export default function RootLayout({
             <GlobalSleepTimerSheet />
             <Toaster richColors position="top-center" />
             <RouteAnnouncer />
+            <Suspense>
+              <PreviewTools />
+            </Suspense>
           </TooltipProvider>
         </ThemeProvider>
       </body>
