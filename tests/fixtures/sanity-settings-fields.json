@@ -1,0 +1,22 @@
+{
+  "_comment": "Hand-maintained mirror of the Reach Radio studio schema fields (studios/reach-radio/schemas/siteSettings.ts and appSettings.ts in the sanity-cms-administration repo, which is separate). Update this file whenever a settings field is added, renamed or removed there. Field names for sub-01 (siteKeywords, twitterHandle, facebookPage, defaultArtwork, minAppVersionIos, minAppVersionAndroid, updateMessage) come from the 2026-12-07 reach-radio-gaps plan and exist in the studio only after sub-01 is deployed.",
+  "siteSettings": [
+    "siteTitle",
+    "siteDescription",
+    "siteKeywords",
+    "siteIconLight",
+    "siteIconDark",
+    "twitterHandle",
+    "facebookPage",
+    "codes"
+  ],
+  "appSettings": [
+    "radioAudioURL",
+    "hostURL",
+    "defaultArtworkURL",
+    "defaultArtwork",
+    "minAppVersionIos",
+    "minAppVersionAndroid",
+    "updateMessage"
+  ]
+}
