@@ -93,7 +93,15 @@ export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLev
 
           {/* Name + title */}
           <div className={cn("px-4 mb-[10px]", !isOverlay && "md:px-0")}>
-            <Heading className="text-[26px] md:text-3xl font-extrabold tracking-tight">{teacher.name}</Heading>
+            <Heading className="text-[26px] md:text-3xl font-extrabold tracking-tight">
+              {teacher.firstName && teacher.lastName ? (
+                <>
+                  <span>{teacher.firstName}</span> <span>{teacher.lastName}</span>
+                </>
+              ) : (
+                teacher.name
+              )}
+            </Heading>
             {(teacher.title || teacher.subtitle) && (
               <p className="text-base text-white/85 light:text-gray-700 mt-[3px] font-medium">
                 {teacher.title}{teacher.subtitle ? ` · ${teacher.subtitle}` : ''}

@@ -24,4 +24,10 @@ describe('GROQ queries', () => {
     expect(teacherDetailQuery).toContain('lqip')
   })
 
+  it('teacherDetailQuery keeps the computed name and adds firstName and lastName', () => {
+    expect(teacherDetailQuery).toContain('"name": name.first + " " + name.last')
+    expect(teacherDetailQuery).toContain('"firstName": name.first')
+    expect(teacherDetailQuery).toContain('"lastName": name.last')
+  })
+
 })

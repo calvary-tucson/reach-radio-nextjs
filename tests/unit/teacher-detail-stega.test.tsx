@@ -31,4 +31,20 @@ describe('TeacherDetailContent with stega-encoded schedule', () => {
     const days = screen.getAllByText(/^(Monday|Friday)/).map((n) => n.textContent?.replace(/[^\x20-\x7E]/g, ''))
     expect(days.indexOf('Monday')).toBeLessThan(days.indexOf('Friday'))
   })
+
+  it('renders first and last name as separate encoded spans that read as the full name once cleaned', () => {
+    const named: TeacherDetail = { ...teacher, firstName: encode('Jo'), lastName: encode('Smith') }
+    render(<TeacherDetailContent teacher={named} />)
+    const heading = screen.getByRole('heading', { level: 1 })
+    const spans = heading.querySelectorAll('span')
+    expect(spans).toHaveLength(2)
+    expect(spans[0].textContent).toBe(encode('Jo'))
+    expect(spans[1].textContent).toBe(encode('Smith'))
+    expect(stegaClean(heading.textContent ?? '')).toBe('Jo Smith')
+  })
+
+  it('falls back to the plain name when firstName and lastName are absent', () => {
+    render(<TeacherDetailContent teacher={teacher} />)
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Jo Smith')
+  })
 })

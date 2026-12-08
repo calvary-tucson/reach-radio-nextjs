@@ -17,6 +17,9 @@ export interface ScheduleDay {
 }
 
 export interface TeacherDetail extends TeacherSummary {
+  /** Separate fields so Studio preview can click-to-edit each part; `name` stays the joined value. */
+  firstName?: string
+  lastName?: string
   subtitle: string | null
   links: { title: string; url: string }[]
   schedule: ScheduleDay[]
