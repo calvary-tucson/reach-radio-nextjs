@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { applyPreviewFraming } from './src/lib/preview-framing'
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
@@ -18,7 +19,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     const isDev = process.env.NODE_ENV !== 'production'
-    return [
+    const routes = [
       {
         source: '/(.*)',
         headers: [
@@ -47,6 +48,10 @@ const nextConfig: NextConfig = {
         ],
       },
     ]
+    return routes.map((r) => ({
+      ...r,
+      headers: applyPreviewFraming(r.headers, process.env.PREVIEW_STUDIO_ORIGIN),
+    }))
   },
   async redirects() {
     return [
