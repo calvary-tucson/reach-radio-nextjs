@@ -13,7 +13,7 @@ interface Props {
 
 async function ModalTeacherContent({ slug }: { slug: string }) {
   const [teacher, highlightedRaw] = await Promise.all([
-    sanityFetch<TeacherDetail | null>(teacherDetailQuery, { slug }, { tags: ['teachers'] }),
+    sanityFetch<TeacherDetail | null>(teacherDetailQuery, { slug }, { tags: ['teachers'], stega: true }),
     sanityFetch<TeacherSummary[]>(
       highlightedTeachersQuery,
       { slugs: [...HIGHLIGHTED_TEACHER_SLUGS] },

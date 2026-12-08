@@ -5,6 +5,7 @@ import { TeacherModalLink } from '@/components/teachers/TeacherModalLink'
 import { computeWeeklyMinutes } from '@/lib/utils/time'
 import { DAYS_ORDER } from '@/lib/teachers/schedule'
 import { cn } from '@/lib/utils'
+import { stegaClean } from '@sanity/client/stega'
 import type { TeacherDetail, TeacherSummary } from '@/lib/sanity/types'
 
 interface Props {
@@ -18,10 +19,10 @@ export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLev
   const Heading = headingLevel
 
   const sortedSchedule = [...(teacher.schedule ?? [])].sort(
-    (a, b) => DAYS_ORDER.indexOf(a.day) - DAYS_ORDER.indexOf(b.day)
+    (a, b) => DAYS_ORDER.indexOf(stegaClean(a.day)) - DAYS_ORDER.indexOf(stegaClean(b.day))
   )
 
-  const weeklyMinutes = computeWeeklyMinutes(teacher.schedule ?? [])
+  const weeklyMinutes = computeWeeklyMinutes(stegaClean(teacher.schedule ?? []))
   const hoursPerWeek = weeklyMinutes > 0 ? Math.round(weeklyMinutes / 60) : 0
   const daysOnAir = (teacher.schedule ?? []).length
 

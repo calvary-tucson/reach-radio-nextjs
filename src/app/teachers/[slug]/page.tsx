@@ -15,6 +15,7 @@ import { ShowMediaBar } from '@/components/media-bar/ShowMediaBar'
 import Breadcrumbs from '@/components/global/Breadcrumbs'
 import { TeacherDetailContent } from '@/components/teachers/TeacherDetailContent'
 import { TeacherDetailSkeleton } from '@/components/skeletons/TeacherDetailSkeleton'
+import { stegaClean } from '@sanity/client/stega'
 
 
 interface Props {
@@ -25,7 +26,7 @@ const getTeacher = cache(async (slug: string): Promise<TeacherDetail | null> => 
   return sanityFetch<TeacherDetail | null>(
     teacherDetailQuery,
     { slug },
-    { tags: ['teachers'] }
+    { tags: ['teachers'], stega: true }
   )
 })
 
@@ -44,7 +45,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const teacher = await getTeacher(slug)
+  const teacher = stegaClean(await getTeacher(slug))
   if (!teacher) return { title: 'Teacher Not Found' }
   const description = `Listen to ${teacher.name}${teacher.title ? ` — ${teacher.title}` : ''} on Reach Radio Tucson 106.7FM / 690AM`
   return {
@@ -68,6 +69,7 @@ async function TeacherContent({ params }: Props) {
   ])
 
   if (!teacher) notFound()
+  const cleanTeacher = stegaClean(teacher)
 
   const relatedTeachers = sortByHighlightedOrder(highlightedRaw, HIGHLIGHTED_TEACHER_SLUGS)
     .filter((t) => t.slug !== slug)
@@ -78,22 +80,22 @@ async function TeacherContent({ params }: Props) {
       <BreadcrumbJsonLd items={[
         { name: 'Home', url: '/' },
         { name: 'Teachers', url: '/teachers' },
-        { name: teacher.name, url: `/teachers/${teacher.slug}` },
+        { name: cleanTeacher.name, url: `/teachers/${cleanTeacher.slug}` },
       ]} />
       <PersonSchema
-        name={teacher.name}
-        jobTitle={teacher.title}
-        imageUrl={teacher.photo ?? undefined}
-        url={`https://reach.radio/teachers/${teacher.slug}`}
-        description={`Listen to ${teacher.name} on Reach Radio Tucson`}
+        name={cleanTeacher.name}
+        jobTitle={cleanTeacher.title}
+        imageUrl={cleanTeacher.photo ?? undefined}
+        url={`https://reach.radio/teachers/${cleanTeacher.slug}`}
+        description={`Listen to ${cleanTeacher.name} on Reach Radio Tucson`}
         knowsAbout={['Bible Teaching', 'Christian Ministry', 'Gospel']}
-        sameAs={teacher.links?.map((l) => l.url)}
+        sameAs={cleanTeacher.links?.map((l) => l.url)}
       />
       <Breadcrumbs
         variant="standalone"
         items={[
           { name: 'Teachers', url: '/teachers' },
-          { name: teacher.name, url: `/teachers/${teacher.slug}` },
+          { name: cleanTeacher.name, url: `/teachers/${cleanTeacher.slug}` },
         ]}
       />
       <TeacherDetailContent teacher={teacher} relatedTeachers={relatedTeachers} />
