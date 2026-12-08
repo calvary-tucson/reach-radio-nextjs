@@ -11,6 +11,7 @@ export const teacherListQuery = `
 
 export const teacherDetailQuery = `
   *[_type == "teacher" && slug.current == $slug][0] {
+    _id,
     "name": name.first + " " + name.last,
     "firstName": name.first,
     "lastName": name.last,

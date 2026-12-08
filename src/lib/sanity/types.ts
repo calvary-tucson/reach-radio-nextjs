@@ -18,6 +18,8 @@ export interface ScheduleDay {
 
 export interface TeacherDetail extends TeacherSummary {
   /** Separate fields so Studio preview can click-to-edit each part; `name` stays the joined value. */
+  /** Document id, used only to build the Studio click-to-edit attribute in Draft Mode. */
+  _id?: string
   firstName?: string
   lastName?: string
   subtitle: string | null

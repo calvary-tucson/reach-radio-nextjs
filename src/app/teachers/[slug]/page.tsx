@@ -16,6 +16,7 @@ import Breadcrumbs from '@/components/global/Breadcrumbs'
 import { TeacherDetailContent } from '@/components/teachers/TeacherDetailContent'
 import { TeacherDetailSkeleton } from '@/components/skeletons/TeacherDetailSkeleton'
 import { stegaClean } from '@sanity/client/stega'
+import { teacherPhotoEditAttribute } from '@/lib/sanity/edit-attribute'
 
 
 interface Props {
@@ -98,7 +99,11 @@ async function TeacherContent({ params }: Props) {
           { name: cleanTeacher.name, url: `/teachers/${cleanTeacher.slug}` },
         ]}
       />
-      <TeacherDetailContent teacher={teacher} relatedTeachers={relatedTeachers} />
+      <TeacherDetailContent
+        teacher={teacher}
+        relatedTeachers={relatedTeachers}
+        photoEditAttribute={await teacherPhotoEditAttribute(teacher)}
+      />
     </>
   )
 }

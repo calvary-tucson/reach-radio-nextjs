@@ -13,9 +13,11 @@ interface Props {
   relatedTeachers?: TeacherSummary[]
   headingLevel?: 'h1' | 'h2'
   isOverlay?: boolean
+  /** data-sanity value for the photo; only passed in Draft Mode so visitors get no attribute. */
+  photoEditAttribute?: string
 }
 
-export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLevel = 'h1', isOverlay = false }: Props) {
+export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLevel = 'h1', isOverlay = false, photoEditAttribute }: Props) {
   const Heading = headingLevel
 
   const sortedSchedule = [...(teacher.schedule ?? [])].sort(
@@ -56,18 +58,8 @@ export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLev
         <div className={cn(!isOverlay && "md:w-72 md:flex-shrink-0")}>
           {/* Avatar overlap row */}
           <div className={cn("flex items-end justify-between px-4 mt-[-88px] mb-3", !isOverlay && "md:px-0")}>
-            {isOverlay ? (
-              <TeacherAvatar
-                name={teacher.name}
-                photo={teacher.photo}
-                lqip={teacher.lqip}
-                size="3xl"
-                shape="circle"
-                ring
-                sizes="176px"
-              />
-            ) : (
-              <ViewTransition name={`teacher-${teacher.slug}`}>
+            {(() => {
+              const avatar = (
                 <TeacherAvatar
                   name={teacher.name}
                   photo={teacher.photo}
@@ -77,8 +69,15 @@ export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLev
                   ring
                   sizes="176px"
                 />
-              </ViewTransition>
-            )}
+              )
+              // Wrapper exists only in Draft Mode, so visitor HTML is unchanged.
+              const target = photoEditAttribute ? (
+                <div className="shrink-0" data-sanity={photoEditAttribute}>{avatar}</div>
+              ) : (
+                avatar
+              )
+              return isOverlay ? target : <ViewTransition name={`teacher-${teacher.slug}`}>{target}</ViewTransition>
+            })()}
             {primaryLink && (
               <a
                 href={primaryLink.url}
