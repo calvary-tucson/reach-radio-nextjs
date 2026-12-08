@@ -28,7 +28,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["src/components/preview/PreviewOnlyInStudio.tsx", "src/app/api/draft-mode/enable/route.ts"],
+    files: ["src/app/api/draft-mode/enable/route.ts"],
     rules: { "no-restricted-imports": "off" },
   },
   // Override default ignores of eslint-config-next.

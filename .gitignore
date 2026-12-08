@@ -1,5 +1,8 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
+# Studio-preview bundle, built locally by `npm run preview:bundle`
+/public/_studio-preview
+
 # dependencies
 /node_modules
 /.pnp
