@@ -1,5 +1,6 @@
 'use client'
 
+import { DraftBadge } from '@/components/teachers/DraftMarkers'
 import { TeacherAvatar } from '@/components/teachers/primitives/TeacherAvatar'
 import { formatTimeMinutes, formatDuration } from '@/lib/utils/time'
 import type { TeacherWithSchedule } from '@/lib/sanity/types'
@@ -76,6 +77,7 @@ export function ScheduleCardList({ slots, currentTime, onSelect, compact = false
               />
               <div className="flex-1 min-w-0">
                 <p className={`text-white light:text-gray-900 font-semibold truncate ${compact ? 'text-xs' : 'text-sm'}`}>
+                  {slot.teacher.draftOnly && <DraftBadge inline />}
                   {slot.teacher.name}
                 </p>
                 <p className={`${compact ? 'text-[11px]' : 'text-xs'} ${isActive ? 'text-[#84b84f] light:text-green-700' : 'text-white/60 light:text-gray-600'}`}>

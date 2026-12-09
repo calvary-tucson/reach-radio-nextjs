@@ -3,6 +3,7 @@ import { attachEditIds } from '@/lib/sanity/edit-attribute'
 import { highlightedTeachersQuery } from '@/lib/sanity/queries'
 import { HIGHLIGHTED_TEACHER_SLUGS, sortByHighlightedOrder } from '@/lib/teachers/highlighted'
 import type { TeacherSummary } from '@/lib/sanity/types'
+import { DraftBadge } from '@/components/teachers/DraftMarkers'
 import { TeacherAvatar } from '@/components/teachers/primitives/TeacherAvatar'
 import { TeacherModalLink } from '@/components/teachers/TeacherModalLink'
 
@@ -44,6 +45,7 @@ export async function RecommendedTeachers() {
                 />
               </div>
               <span className="text-xs md:text-[13px] text-white/75 light:text-gray-700 text-center leading-tight line-clamp-2">
+                {teacher.draftOnly && <DraftBadge inline />}
                 {teacher.name}
               </span>
             </TeacherModalLink>

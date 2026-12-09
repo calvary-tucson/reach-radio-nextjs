@@ -8,6 +8,8 @@ export interface TeacherSummary {
   _id?: string
   /** Set only in Draft Mode (see attachEditIds). */
   editAttribute?: string
+  /** Set only in Draft Mode: true when the teacher has no published document. */
+  draftOnly?: boolean
 }
 
 export interface ScheduleTime {
