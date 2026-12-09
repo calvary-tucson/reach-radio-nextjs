@@ -1,5 +1,6 @@
 import { connection } from 'next/server'
 import { sanityFetch } from '@/lib/sanity/client'
+import { attachEditIds } from '@/lib/sanity/edit-attribute'
 import { scheduleQuery } from '@/lib/sanity/queries'
 import { to24h, toMinutes } from '@/lib/utils/time'
 import Image from 'next/image'
@@ -23,6 +24,7 @@ interface SlotItem {
   startTime: string
   endTime: string
   isMusic?: boolean
+  editAttribute?: string
 }
 
 function isInFuture(endTime: string): boolean {
@@ -36,13 +38,15 @@ export async function TodaySchedule() {
   await connection()
   const day = dayjs().tz(TZ).format('dddd')
 
-  const raw = await sanityFetch<{
+  const rawFetched = await sanityFetch<{
+    _id?: string
     name: string
     slug: string
     title: string
     photo: string | null
     schedule: { day: string; times: { startTime: string; endTime: string }[] }[]
   }[]>(scheduleQuery, { day }, { tags: ['teachers'] })
+  const raw = await attachEditIds(rawFetched)
 
   const rawSlots: SlotItem[] = []
   for (const t of raw) {
@@ -56,6 +60,7 @@ export async function TodaySchedule() {
         time: `${time.startTime} - ${time.endTime}`,
         startTime: time.startTime,
         endTime: time.endTime,
+        editAttribute: t.editAttribute,
       })
     }
   }
@@ -166,6 +171,7 @@ export async function TodaySchedule() {
             slug={item.slug}
             name={item.name}
             idx={idx}
+            editAttribute={item.editAttribute}
           >
             {content}
           </ScheduleItemLink>

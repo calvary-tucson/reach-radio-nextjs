@@ -10,6 +10,10 @@ describe('GROQ queries', () => {
     expect(fullScheduleQuery).toMatch(/\{\s*_id,/)
   })
 
+  it('scheduleQuery projects _id', () => {
+    expect(scheduleQuery).toMatch(/\{\s*_id,/)
+  })
+
   it('teacherListQuery is a non-empty string', () => {
     expect(typeof teacherListQuery).toBe('string')
     expect(teacherListQuery.length).toBeGreaterThan(0)

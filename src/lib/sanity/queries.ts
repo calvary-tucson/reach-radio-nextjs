@@ -39,6 +39,7 @@ export const teacherSlugsWithDatesQuery = `
 
 export const scheduleQuery = `
   *[_type == "teacher" && count(schedule[day == $day]) > 0] {
+    _id,
     "name": name.first + " " + name.last,
     "slug": slug.current,
     title,
