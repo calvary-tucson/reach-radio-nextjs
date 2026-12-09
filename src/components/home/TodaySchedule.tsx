@@ -171,7 +171,7 @@ export async function TodaySchedule() {
             slug={item.slug}
             name={item.name}
             idx={idx}
-            editAttribute={item.editAttribute}
+            {...(item.editAttribute ? { editAttribute: item.editAttribute } : {})}
           >
             {content}
           </ScheduleItemLink>

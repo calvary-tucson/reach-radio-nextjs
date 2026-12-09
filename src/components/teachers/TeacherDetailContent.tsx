@@ -114,7 +114,7 @@ export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLev
 
           {/* Info chips */}
           {(hoursPerWeek > 0 || daysOnAir > 0) && (
-            <div className={cn("flex flex-wrap gap-[7px] px-4 mb-3", !isOverlay && "md:px-0")} data-sanity={scheduleEditAttribute}>
+            <div className={cn("flex flex-wrap gap-[7px] px-4 mb-3", !isOverlay && "md:px-0")} {...(scheduleEditAttribute ? { 'data-sanity': scheduleEditAttribute } : {})}>
               {hoursPerWeek > 0 && (
                 <TeacherInfoChip icon="📻" label={`${hoursPerWeek} hrs/wk`} variant="accent" />
               )}
@@ -200,7 +200,7 @@ export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLev
                   key={t.slug}
                   slug={t.slug}
                   name={t.name}
-                  editAttribute={t.editAttribute}
+                  {...(t.editAttribute ? { editAttribute: t.editAttribute } : {})}
                   className="flex flex-col items-center gap-[4px] md:gap-2 flex-shrink-0 w-[72px] md:w-[72px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded cursor-pointer"
                 >
                   <TeacherAvatar
