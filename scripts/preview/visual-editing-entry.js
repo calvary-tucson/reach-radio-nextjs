@@ -6,6 +6,49 @@ import { enableVisualEditing } from '../../node_modules/next-sanity/node_modules
 
 let timer
 
+// Instant on-screen update. A mutation carries the whole edited document. Compare it with the
+// previous one, and for each text field that changed swap the old text for the new text inside
+// the elements that belong to that document. The router refresh that follows replaces this with
+// the server-rendered result, so a wrong guess here lasts about a second at most.
+const previousDocs = new Map()
+const SKIP = new Set(['_id', '_type', '_rev', '_createdAt', '_updatedAt', '_key', '_ref'])
+function textLeaves(value, path, out) {
+  if (typeof value === 'string') out[path] = value
+  else if (Array.isArray(value)) value.forEach((v, i) => textLeaves(v, path + '[' + i + ']', out))
+  else if (value && typeof value === 'object') {
+    for (const k of Object.keys(value)) if (!SKIP.has(k)) textLeaves(value[k], path ? path + '.' + k : k, out)
+  }
+}
+function escapeRe(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+function patchText(doc) {
+  if (!doc || !doc._id) return
+  const baseId = doc._id.replace(/^drafts\./, '')
+  const now = {}
+  textLeaves(doc, '', now)
+  const before = previousDocs.get(baseId)
+  previousDocs.set(baseId, now)
+  if (!before) return
+  const roots = document.querySelectorAll('[data-sanity*="' + baseId + '"]')
+  for (const path of Object.keys(now)) {
+    const oldText = before[path]
+    const newText = now[path]
+    if (!oldText || oldText === newText || oldText.length < 2) continue
+    const re = new RegExp('(^|\\W)' + escapeRe(oldText) + '(?=$|\\W)', 'g')
+    roots.forEach((root) => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (re.test(n.nodeValue)) {
+          re.lastIndex = 0
+          n.nodeValue = n.nodeValue.replace(re, (m, lead) => lead + newText)
+        }
+        re.lastIndex = 0
+      }
+    })
+  }
+}
+
 // Lets the Studio follow the preview's page (address bar, document list) and lets the Studio
 // move the preview to another page. Next.js client navigations use history.pushState.
 const here = () => location.pathname + location.search + location.hash
@@ -46,7 +89,8 @@ enableVisualEditing({
   history: historyAdapter,
   // Draft edits arrive as source "mutation". Ask the Next.js router to re-render the page in
   // place (no full reload, scroll and state are kept); fall back to a reload if it is missing.
-  refresh: () => {
+  refresh: (payload) => {
+    if (payload && payload.source === 'mutation') patchText(payload.document)
     clearTimeout(timer)
     timer = setTimeout(() => {
       const router = window.next && window.next.router
