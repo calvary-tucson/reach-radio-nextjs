@@ -44,11 +44,15 @@ const historyAdapter = {
 enableVisualEditing({
   zIndex: 1000,
   history: historyAdapter,
-  // Draft edits arrive as source "mutation": reload once, shortly after the last edit.
-  // The wait gives the draft write time to become readable, so one reload is enough.
+  // Draft edits arrive as source "mutation". Ask the Next.js router to re-render the page in
+  // place (no full reload, scroll and state are kept); fall back to a reload if it is missing.
   refresh: () => {
     clearTimeout(timer)
-    timer = setTimeout(() => window.location.reload(), 1500)
+    timer = setTimeout(() => {
+      const router = window.next && window.next.router
+      if (router && typeof router.refresh === 'function') router.refresh()
+      else window.location.reload()
+    }, 700)
     return Promise.resolve()
   },
 })
