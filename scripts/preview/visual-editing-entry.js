@@ -5,12 +5,6 @@
 import { enableVisualEditing } from '../../node_modules/next-sanity/node_modules/@sanity/visual-editing/dist/enable-visual-editing/index.js'
 
 let timer
-// If the previous load was an automatic reload, reload once more shortly after.
-const firstReloadAt = Number(sessionStorage.getItem('preview-second-reload') || 0)
-sessionStorage.removeItem('preview-second-reload')
-if (firstReloadAt && Date.now() - firstReloadAt < 10000) {
-  setTimeout(() => window.location.reload(), 1500)
-}
 
 // Lets the Studio follow the preview's page (address bar, document list) and lets the Studio
 // move the preview to another page. Next.js client navigations use history.pushState.
@@ -50,15 +44,11 @@ const historyAdapter = {
 enableVisualEditing({
   zIndex: 1000,
   history: historyAdapter,
-  // Draft edits arrive as source "mutation": reload the preview shortly after the last one.
-  // The first reload can run before the draft write is readable, so reload twice:
-  // once quickly, once after the write has had time to land.
+  // Draft edits arrive as source "mutation": reload once, shortly after the last edit.
+  // The wait gives the draft write time to become readable, so one reload is enough.
   refresh: () => {
     clearTimeout(timer)
-    timer = setTimeout(() => {
-      sessionStorage.setItem('preview-second-reload', String(Date.now()))
-      window.location.reload()
-    }, 500)
+    timer = setTimeout(() => window.location.reload(), 1500)
     return Promise.resolve()
   },
 })
