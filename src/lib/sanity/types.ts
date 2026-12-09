@@ -4,6 +4,10 @@ export interface TeacherSummary {
   title: string | null
   photo: string | null
   lqip?: string
+  /** Raw query value, always stripped by `attachEditIds` before reaching components. */
+  _id?: string
+  /** Set only in Draft Mode (see attachEditIds). */
+  editAttribute?: string
 }
 
 export interface ScheduleTime {

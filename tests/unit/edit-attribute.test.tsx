@@ -2,11 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from '@testing-library/react'
 import { TeacherDetailContent } from '@/components/teachers/TeacherDetailContent'
 import type { TeacherDetail } from '@/lib/sanity/types'
+import { teacherDocAttribute, teacherFieldAttribute } from '@/lib/sanity/edit-path'
 
 const draft = vi.hoisted(() => ({ on: false }))
 vi.mock('@/lib/sanity/draft', () => ({ isDraftMode: async () => draft.on }))
 
-import { teacherPhotoEditAttribute } from '@/lib/sanity/edit-attribute'
+import { teacherPhotoEditAttribute, attachEditIds, teacherScheduleEditAttribute } from '@/lib/sanity/edit-attribute'
 
 const teacher: TeacherDetail = {
   _id: 'drafts.abc123',
@@ -56,5 +57,53 @@ describe('TeacherDetailContent photo edit attribute', () => {
       expect(els[0].getAttribute('data-sanity')).toBe('id=abc123;type=teacher;path=photo')
       unmount()
     }
+  })
+})
+
+describe('edit-path builders', () => {
+  it('builds a document attribute with path and base', () => {
+    expect(teacherDocAttribute('abc123')).toBe('id=abc123;type=teacher;path=name.first;base=%2F')
+  })
+  it('strips a drafts. prefix', () => {
+    expect(teacherDocAttribute('drafts.abc123')).toBe('id=abc123;type=teacher;path=name.first;base=%2F')
+  })
+  it('builds a field attribute', () => {
+    expect(teacherFieldAttribute('abc123', 'schedule')).toBe('id=abc123;type=teacher;path=schedule;base=%2F')
+  })
+  it('returns undefined without an id', () => {
+    expect(teacherDocAttribute(undefined)).toBeUndefined()
+    expect(teacherFieldAttribute(undefined, 'schedule')).toBeUndefined()
+  })
+})
+
+describe('attachEditIds', () => {
+  const items = [{ _id: 'drafts.a1', slug: 'a' }, { _id: 'b2', slug: 'b' }, { slug: 'c' }]
+  beforeEach(() => { draft.on = false })
+
+  it('drops _id and adds nothing outside Draft Mode', async () => {
+    const out = await attachEditIds(items)
+    expect(out).toEqual([{ slug: 'a' }, { slug: 'b' }, { slug: 'c' }])
+    expect(JSON.stringify(out)).not.toMatch(/_id|editAttribute/)
+  })
+
+  it('adds the document attribute in Draft Mode and skips items without an id', async () => {
+    draft.on = true
+    const out = await attachEditIds(items)
+    expect(out).toEqual([
+      { slug: 'a', editAttribute: 'id=a1;type=teacher;path=name.first;base=%2F' },
+      { slug: 'b', editAttribute: 'id=b2;type=teacher;path=name.first;base=%2F' },
+      { slug: 'c' },
+    ])
+  })
+})
+
+describe('teacherScheduleEditAttribute', () => {
+  beforeEach(() => { draft.on = false })
+  it('is undefined outside Draft Mode', async () => {
+    expect(await teacherScheduleEditAttribute({ _id: 'drafts.abc123' })).toBeUndefined()
+  })
+  it('points at the schedule field in Draft Mode', async () => {
+    draft.on = true
+    expect(await teacherScheduleEditAttribute({ _id: 'drafts.abc123' })).toBe('id=abc123;type=teacher;path=schedule;base=%2F')
   })
 })
