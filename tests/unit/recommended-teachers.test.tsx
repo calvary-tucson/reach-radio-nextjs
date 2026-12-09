@@ -4,9 +4,13 @@ import { RecommendedTeachers } from '@/components/teachers/RecommendedTeachers'
 import type { TeacherSummary } from '@/lib/sanity/types'
 
 const mockTeachers = vi.hoisted(() => [
-  { name: 'Robert Furrow', slug: 'robert-furrow', title: 'Pastor', photo: null },
-  { name: 'David Guzik', slug: 'david-guzik', title: null, photo: null },
+  { _id: 'drafts.r1', name: 'Robert Furrow', slug: 'robert-furrow', title: 'Pastor', photo: null },
+  { _id: 'd2', name: 'David Guzik', slug: 'david-guzik', title: null, photo: null },
 ] as TeacherSummary[])
+
+const draft = vi.hoisted(() => ({ on: false }))
+
+vi.mock('@/lib/sanity/draft', () => ({ isDraftMode: async () => draft.on }))
 
 vi.mock('@/lib/sanity/client', () => ({
   sanityFetch: vi.fn().mockResolvedValue(mockTeachers),
@@ -65,5 +69,25 @@ describe('RecommendedTeachers', () => {
     vi.mocked(sanityFetch).mockResolvedValueOnce([])
     const Component = await RecommendedTeachers()
     expect(Component).toBeNull()
+  })
+
+  it('adds no data-sanity and no _id for visitors', async () => {
+    draft.on = false
+    const Component = await RecommendedTeachers()
+    const { container } = render(Component)
+    expect(container.querySelector('[data-sanity]')).toBeNull()
+    expect(container.innerHTML).not.toContain('_id')
+    expect(container.innerHTML).not.toContain('drafts.')
+  })
+
+  it('marks each recommended card with its document attribute in Draft Mode', async () => {
+    draft.on = true
+    const Component = await RecommendedTeachers()
+    const { container } = render(Component)
+    const robert = container.querySelector('[data-sanity="id=r1;type=teacher;path=name.first;base=%2F"]')
+    expect(robert).not.toBeNull()
+    expect(robert!.textContent).toContain('Robert Furrow')
+    expect(container.querySelector('[data-sanity="id=d2;type=teacher;path=name.first;base=%2F"]')).not.toBeNull()
+    draft.on = false
   })
 })

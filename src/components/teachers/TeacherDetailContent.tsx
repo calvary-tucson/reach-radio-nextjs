@@ -15,9 +15,11 @@ interface Props {
   isOverlay?: boolean
   /** data-sanity value for the photo; only passed in Draft Mode so visitors get no attribute. */
   photoEditAttribute?: string
+  /** data-sanity for the stat chips (schedule field); only passed in Draft Mode. */
+  scheduleEditAttribute?: string
 }
 
-export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLevel = 'h1', isOverlay = false, photoEditAttribute }: Props) {
+export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLevel = 'h1', isOverlay = false, photoEditAttribute, scheduleEditAttribute }: Props) {
   const Heading = headingLevel
 
   const sortedSchedule = [...(teacher.schedule ?? [])].sort(
@@ -103,14 +105,16 @@ export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLev
             </Heading>
             {(teacher.title || teacher.subtitle) && (
               <p className="text-base text-white/85 light:text-gray-700 mt-[3px] font-medium">
-                {teacher.title}{teacher.subtitle ? ` · ${teacher.subtitle}` : ''}
+                {teacher.title ? <span>{teacher.title}</span> : null}
+                {teacher.title && teacher.subtitle ? ' · ' : null}
+                {teacher.subtitle ? <span>{teacher.subtitle}</span> : null}
               </p>
             )}
           </div>
 
           {/* Info chips */}
           {(hoursPerWeek > 0 || daysOnAir > 0) && (
-            <div className={cn("flex flex-wrap gap-[7px] px-4 mb-3", !isOverlay && "md:px-0")}>
+            <div className={cn("flex flex-wrap gap-[7px] px-4 mb-3", !isOverlay && "md:px-0")} data-sanity={scheduleEditAttribute}>
               {hoursPerWeek > 0 && (
                 <TeacherInfoChip icon="📻" label={`${hoursPerWeek} hrs/wk`} variant="accent" />
               )}
@@ -170,7 +174,7 @@ export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLev
                           key={`${t.startTime}-${t.endTime}`}
                           className="border-l-[3px] border-[#84b84f] bg-[rgba(132,184,79,0.08)] light:bg-green-50 rounded-r-[8px] py-1.5 px-2.5 text-base md:text-sm text-white/90 light:text-gray-900 mb-[3px]"
                         >
-                          {t.startTime} &ndash; {t.endTime}
+                          <span>{t.startTime}</span> &ndash; <span>{t.endTime}</span>
                         </div>
                       ))}
                     </div>
@@ -196,6 +200,7 @@ export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLev
                   key={t.slug}
                   slug={t.slug}
                   name={t.name}
+                  editAttribute={t.editAttribute}
                   className="flex flex-col items-center gap-[4px] md:gap-2 flex-shrink-0 w-[72px] md:w-[72px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded cursor-pointer"
                 >
                   <TeacherAvatar

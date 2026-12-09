@@ -84,6 +84,7 @@ export const siteSettingsQuery = `
 
 export const highlightedTeachersQuery = `
   *[_type == "teacher" && slug.current in $slugs] {
+    _id,
     "name": name.first + " " + name.last,
     "slug": slug.current,
     title,

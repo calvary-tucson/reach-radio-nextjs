@@ -1,4 +1,5 @@
 import { sanityFetch } from '@/lib/sanity/client'
+import { attachEditIds } from '@/lib/sanity/edit-attribute'
 import { highlightedTeachersQuery } from '@/lib/sanity/queries'
 import { HIGHLIGHTED_TEACHER_SLUGS, sortByHighlightedOrder } from '@/lib/teachers/highlighted'
 import type { TeacherSummary } from '@/lib/sanity/types'
@@ -12,7 +13,7 @@ export async function RecommendedTeachers() {
     { tags: ['teachers'] }
   )
 
-  const teachers = sortByHighlightedOrder(raw, HIGHLIGHTED_TEACHER_SLUGS)
+  const teachers = await attachEditIds(sortByHighlightedOrder(raw, HIGHLIGHTED_TEACHER_SLUGS))
 
   if (teachers.length === 0) return null
 
@@ -28,6 +29,7 @@ export async function RecommendedTeachers() {
               key={teacher.slug}
               slug={teacher.slug}
               name={teacher.name}
+              editAttribute={teacher.editAttribute}
               className="flex flex-col items-center gap-[5px] md:gap-2 flex-shrink-0 w-[72px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
               style={{ '--stagger-i': index } as React.CSSProperties}
             >

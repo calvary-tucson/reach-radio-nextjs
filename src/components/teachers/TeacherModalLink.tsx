@@ -10,6 +10,8 @@ interface TeacherModalLinkProps {
   className?: string
   style?: React.CSSProperties
   'aria-label'?: string
+  /** data-sanity value; only set in Draft Mode so visitors get no attribute. */
+  editAttribute?: string
   children: React.ReactNode
 }
 
@@ -19,6 +21,7 @@ export function TeacherModalLink({
   className,
   style,
   'aria-label': ariaLabel,
+  editAttribute,
   children,
 }: TeacherModalLinkProps) {
   const router = useRouter()
@@ -42,6 +45,7 @@ export function TeacherModalLink({
       className={cn('cursor-pointer', className)}
       style={style}
       aria-label={ariaLabel ?? name}
+      data-sanity={editAttribute}
     >
       {children}
     </button>

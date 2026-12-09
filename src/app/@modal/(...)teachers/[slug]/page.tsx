@@ -4,7 +4,7 @@ import { sanityFetch } from '@/lib/sanity/client'
 import { teacherDetailQuery, highlightedTeachersQuery } from '@/lib/sanity/queries'
 import type { TeacherDetail, TeacherSummary } from '@/lib/sanity/types'
 import { HIGHLIGHTED_TEACHER_SLUGS, sortByHighlightedOrder } from '@/lib/teachers/highlighted'
-import { teacherPhotoEditAttribute } from '@/lib/sanity/edit-attribute'
+import { attachEditIds, teacherPhotoEditAttribute, teacherScheduleEditAttribute } from '@/lib/sanity/edit-attribute'
 import { TeacherDetailContent } from '@/components/teachers/TeacherDetailContent'
 import { TeacherDetailSkeleton } from '@/components/skeletons/TeacherDetailSkeleton'
 
@@ -24,9 +24,11 @@ async function ModalTeacherContent({ slug }: { slug: string }) {
 
   if (!teacher) notFound()
 
-  const relatedTeachers = sortByHighlightedOrder(highlightedRaw, HIGHLIGHTED_TEACHER_SLUGS)
-    .filter((t) => t.slug !== slug)
-    .slice(0, 8)
+  const relatedTeachers = await attachEditIds(
+    sortByHighlightedOrder(highlightedRaw, HIGHLIGHTED_TEACHER_SLUGS)
+      .filter((t) => t.slug !== slug)
+      .slice(0, 8)
+  )
 
   return (
     <TeacherDetailContent
@@ -35,6 +37,7 @@ async function ModalTeacherContent({ slug }: { slug: string }) {
       headingLevel="h2"
       isOverlay
       photoEditAttribute={await teacherPhotoEditAttribute(teacher)}
+      scheduleEditAttribute={await teacherScheduleEditAttribute(teacher)}
     />
   )
 }

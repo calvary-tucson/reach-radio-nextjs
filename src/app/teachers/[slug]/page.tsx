@@ -16,7 +16,7 @@ import Breadcrumbs from '@/components/global/Breadcrumbs'
 import { TeacherDetailContent } from '@/components/teachers/TeacherDetailContent'
 import { TeacherDetailSkeleton } from '@/components/skeletons/TeacherDetailSkeleton'
 import { stegaClean } from '@sanity/client/stega'
-import { teacherPhotoEditAttribute } from '@/lib/sanity/edit-attribute'
+import { attachEditIds, teacherPhotoEditAttribute, teacherScheduleEditAttribute } from '@/lib/sanity/edit-attribute'
 
 
 interface Props {
@@ -72,9 +72,11 @@ async function TeacherContent({ params }: Props) {
   if (!teacher) notFound()
   const cleanTeacher = stegaClean(teacher)
 
-  const relatedTeachers = sortByHighlightedOrder(highlightedRaw, HIGHLIGHTED_TEACHER_SLUGS)
-    .filter((t) => t.slug !== slug)
-    .slice(0, 8)
+  const relatedTeachers = await attachEditIds(
+    sortByHighlightedOrder(highlightedRaw, HIGHLIGHTED_TEACHER_SLUGS)
+      .filter((t) => t.slug !== slug)
+      .slice(0, 8)
+  )
 
   return (
     <>
@@ -103,6 +105,7 @@ async function TeacherContent({ params }: Props) {
         teacher={teacher}
         relatedTeachers={relatedTeachers}
         photoEditAttribute={await teacherPhotoEditAttribute(teacher)}
+        scheduleEditAttribute={await teacherScheduleEditAttribute(teacher)}
       />
     </>
   )
