@@ -52,7 +52,7 @@ enableVisualEditing({
       const router = window.next && window.next.router
       if (router && typeof router.refresh === 'function') router.refresh()
       else window.location.reload()
-    }, 700)
+    }, 150)
     return Promise.resolve()
   },
 })
