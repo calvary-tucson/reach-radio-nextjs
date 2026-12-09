@@ -54,6 +54,7 @@ export function ScheduleCardList({ slots, currentTime, onSelect, compact = false
           <button
             key={`${slot.teacher.slug}-${slot.startMinutes}`}
             type="button"
+            data-sanity={slot.teacher.editAttribute}
             onClick={() => onSelect(slot.teacher)}
             aria-label={`${slot.teacher.name} ${formatTimeMinutes(slot.startMinutes)} to ${formatTimeMinutes(slot.endMinutes)}`}
             className={`rounded-xl text-left motion-safe:transition-colors cursor-pointer w-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${

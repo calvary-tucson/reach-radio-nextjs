@@ -36,6 +36,7 @@ export function TeacherCard({
   return (
     <Link
       href={`/teachers/${teacher.slug}`}
+      data-sanity={teacher.editAttribute}
       aria-label={teacher.title ? `${teacher.name} — ${teacher.title}` : teacher.name}
       transitionTypes={['nav-forward']}
       onNavigate={onNavigate}

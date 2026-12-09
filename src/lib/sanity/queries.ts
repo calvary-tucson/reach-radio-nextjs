@@ -1,5 +1,6 @@
 export const teacherListQuery = `
   *[_type == "teacher"] | order(name.last asc) {
+    _id,
     "name": name.first + " " + name.last,
     "slug": slug.current,
     title,
@@ -51,6 +52,7 @@ export const scheduleQuery = `
 
 export const fullScheduleQuery = `
   *[_type == "teacher" && count(schedule) > 0] | order(name.last asc) {
+    _id,
     "name": name.first + " " + name.last,
     "slug": slug.current,
     title,

@@ -1,7 +1,15 @@
 import { describe, it, expect } from 'vitest'
-import { teacherListQuery, teacherDetailQuery, scheduleQuery } from '@/lib/sanity/queries'
+import { teacherListQuery, teacherDetailQuery, scheduleQuery, fullScheduleQuery } from '@/lib/sanity/queries'
 
 describe('GROQ queries', () => {
+  it('teacherListQuery projects _id', () => {
+    expect(teacherListQuery).toMatch(/\{\s*_id,/)
+  })
+
+  it('fullScheduleQuery projects _id', () => {
+    expect(fullScheduleQuery).toMatch(/\{\s*_id,/)
+  })
+
   it('teacherListQuery is a non-empty string', () => {
     expect(typeof teacherListQuery).toBe('string')
     expect(teacherListQuery.length).toBeGreaterThan(0)

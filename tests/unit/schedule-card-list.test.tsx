@@ -65,4 +65,29 @@ describe('ScheduleCardList', () => {
     const btn = screen.getByRole('button', { name: /alice/i })
     expect(btn.className).not.toContain('border-[rgba(132,184,79')
   })
+
+  it('sets data-sanity on a show button when the teacher has an editAttribute', () => {
+    const teacher = { ...makeTeacher('a', 'Alice'), editAttribute: 'X' }
+    const slots: ScheduleSlot[] = [makeShowSlot(teacher, 540, 600)]
+    render(<ScheduleCardList slots={slots} currentTime={0} onSelect={vi.fn()} />)
+    expect(screen.getByRole('button', { name: /alice/i })).toHaveAttribute('data-sanity', 'X')
+  })
+
+  it('never sets data-sanity on the music row', () => {
+    const slots: ScheduleSlot[] = [
+      makeShowSlot({ ...makeTeacher('a', 'Alice'), editAttribute: 'X' }, 540, 600),
+      makeMusicSlot(600, 660),
+    ]
+    render(<ScheduleCardList slots={slots} currentTime={0} onSelect={vi.fn()} />)
+    expect(screen.getByTestId('music-gap')).not.toHaveAttribute('data-sanity')
+  })
+
+  it('has no data-sanity anywhere without an editAttribute', () => {
+    const slots: ScheduleSlot[] = [
+      makeShowSlot(makeTeacher('a', 'Alice'), 540, 600),
+      makeMusicSlot(600, 660),
+    ]
+    const { container } = render(<ScheduleCardList slots={slots} currentTime={0} onSelect={vi.fn()} />)
+    expect(container.querySelector('[data-sanity]')).toBeNull()
+  })
 })

@@ -55,4 +55,14 @@ describe('TeacherCard', () => {
   it('accepts optional index prop without error', () => {
     expect(() => render(<TeacherCard teacher={teacher} index={3} />)).not.toThrow()
   })
+
+  it('sets data-sanity on the link when the teacher has an editAttribute', () => {
+    render(<TeacherCard teacher={{ ...teacher, editAttribute: 'X' }} />)
+    expect(screen.getByRole('link')).toHaveAttribute('data-sanity', 'X')
+  })
+
+  it('has no data-sanity attribute without an editAttribute', () => {
+    const { container } = render(<TeacherCard teacher={teacher} />)
+    expect(container.querySelector('[data-sanity]')).toBeNull()
+  })
 })
