@@ -4,6 +4,7 @@ import { attachEditIds } from '@/lib/sanity/edit-attribute'
 import { scheduleQuery } from '@/lib/sanity/queries'
 import { to24h, toMinutes } from '@/lib/utils/time'
 import Image from 'next/image'
+import { DraftBadge } from '@/components/teachers/DraftMarkers'
 import { ScheduleItemLink } from '@/components/home/ScheduleItemLink'
 import dayjs from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
@@ -25,6 +26,7 @@ interface SlotItem {
   endTime: string
   isMusic?: boolean
   editAttribute?: string
+  draftOnly?: boolean
 }
 
 function isInFuture(endTime: string): boolean {
@@ -61,6 +63,7 @@ export async function TodaySchedule() {
         startTime: time.startTime,
         endTime: time.endTime,
         editAttribute: t.editAttribute,
+        draftOnly: t.draftOnly,
       })
     }
   }
@@ -146,7 +149,7 @@ export async function TodaySchedule() {
               />
             </div>
             <div>
-              <div className="font-bold text-base">{item.title}</div>
+              <div className="font-bold text-base">{item.draftOnly && <DraftBadge inline />}{item.title}</div>
               <div className="uppercase text-sm text-white/70 light:text-gray-600">{item.name}</div>
               <div className="text-sm text-white/60 light:text-gray-600">{item.time}</div>
             </div>

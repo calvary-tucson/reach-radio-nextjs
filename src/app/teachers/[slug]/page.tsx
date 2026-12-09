@@ -13,9 +13,11 @@ import { PersonSchema } from '@/components/seo/PersonSchema'
 import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd'
 import { ShowMediaBar } from '@/components/media-bar/ShowMediaBar'
 import Breadcrumbs from '@/components/global/Breadcrumbs'
+import { DraftBanner } from '@/components/teachers/DraftMarkers'
 import { TeacherDetailContent } from '@/components/teachers/TeacherDetailContent'
 import { TeacherDetailSkeleton } from '@/components/skeletons/TeacherDetailSkeleton'
 import { stegaClean } from '@sanity/client/stega'
+import { isDraftMode, getPublishedTeacherIds, isDraftOnlyId } from '@/lib/sanity/draft'
 import { attachEditIds, teacherPhotoEditAttribute, teacherScheduleEditAttribute } from '@/lib/sanity/edit-attribute'
 
 
@@ -71,6 +73,7 @@ async function TeacherContent({ params }: Props) {
 
   if (!teacher) notFound()
   const cleanTeacher = stegaClean(teacher)
+  const draftOnlyForPage = (await isDraftMode()) && isDraftOnlyId(teacher._id, await getPublishedTeacherIds())
 
   const relatedTeachers = await attachEditIds(
     sortByHighlightedOrder(highlightedRaw, HIGHLIGHTED_TEACHER_SLUGS)
@@ -101,6 +104,7 @@ async function TeacherContent({ params }: Props) {
           { name: cleanTeacher.name, url: `/teachers/${cleanTeacher.slug}` },
         ]}
       />
+      {draftOnlyForPage && <DraftBanner />}
       <TeacherDetailContent
         teacher={teacher}
         relatedTeachers={relatedTeachers}
