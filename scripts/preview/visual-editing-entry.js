@@ -84,6 +84,25 @@ const historyAdapter = {
   },
 }
 
+// Small "Updating" pill so editors know a change is on its way. Lives only in this Studio-only bundle.
+const waiting = []
+let pill
+function showPill() {
+  if (!pill) {
+    pill = document.createElement('div')
+    pill.textContent = 'Updating…'
+    pill.setAttribute('role', 'status')
+    pill.style.cssText =
+      'position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:9999px;' +
+      'background:#111827;color:#fff;font:600 12px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);' +
+      'pointer-events:none'
+  }
+  if (!pill.isConnected) document.body.appendChild(pill)
+}
+function hidePill() {
+  if (pill && pill.isConnected) pill.remove()
+}
+
 enableVisualEditing({
   zIndex: 1000,
   history: historyAdapter,
@@ -91,12 +110,20 @@ enableVisualEditing({
   // place (no full reload, scroll and state are kept); fall back to a reload if it is missing.
   refresh: (payload) => {
     if (payload && payload.source === 'mutation') patchText(payload.document)
+    showPill()
     clearTimeout(timer)
+    // Returned promise settles once the page has had time to re-render, so the Studio's own
+    // refresh indicator stays on until then too. Earlier calls settle together with the last.
+    const done = new Promise((resolve) => waiting.push(resolve))
     timer = setTimeout(() => {
       const router = window.next && window.next.router
       if (router && typeof router.refresh === 'function') router.refresh()
       else window.location.reload()
+      setTimeout(() => {
+        hidePill()
+        waiting.splice(0).forEach((resolve) => resolve())
+      }, 1400)
     }, 150)
-    return Promise.resolve()
+    return done
   },
 })
