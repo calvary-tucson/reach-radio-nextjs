@@ -10,7 +10,12 @@ const mockTeachers = vi.hoisted(() => [
 
 const draft = vi.hoisted(() => ({ on: false }))
 
-vi.mock('@/lib/sanity/draft', () => ({ isDraftMode: async () => draft.on }))
+vi.mock('@/lib/sanity/draft', () => ({
+  isDraftMode: async () => draft.on,
+  getPublishedTeacherIds: async () => new Set(['r1', 'd2']),
+  isDraftOnlyId: (id: string | undefined, published: Set<string>) =>
+    !!id && !published.has(id.replace(/^drafts\./, '')),
+}))
 
 vi.mock('@/lib/sanity/client', () => ({
   sanityFetch: vi.fn().mockResolvedValue(mockTeachers),

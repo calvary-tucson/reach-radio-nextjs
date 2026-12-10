@@ -5,7 +5,12 @@ import type { TeacherDetail } from '@/lib/sanity/types'
 import { teacherDocAttribute, teacherFieldAttribute } from '@/lib/sanity/edit-path'
 
 const draft = vi.hoisted(() => ({ on: false }))
-vi.mock('@/lib/sanity/draft', () => ({ isDraftMode: async () => draft.on }))
+vi.mock('@/lib/sanity/draft', () => ({
+  isDraftMode: async () => draft.on,
+  getPublishedTeacherIds: async () => new Set(['a1', 'b2', 'abc123']),
+  isDraftOnlyId: (id: string | undefined, published: Set<string>) =>
+    !!id && !published.has(id.replace(/^drafts\./, '')),
+}))
 
 import { teacherPhotoEditAttribute, attachEditIds, teacherScheduleEditAttribute } from '@/lib/sanity/edit-attribute'
 
