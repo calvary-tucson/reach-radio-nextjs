@@ -6,6 +6,28 @@ import { enableVisualEditing } from '../../node_modules/next-sanity/node_modules
 
 let timer
 
+// The Studio tells the preview which field is focused in the form (message type
+// presentation/focus, data.path such as name.first). Used to put the skeleton on the text of
+// exactly that field. The site marks such text with data-vp-field in Draft Mode only.
+let focusPath = ''
+window.addEventListener('message', (e) => {
+  const d = e && e.data
+  if (d && d.type === 'presentation/focus' && d.data && typeof d.data.path === 'string') focusPath = d.data.path
+})
+function focusedFieldTexts(roots) {
+  if (!focusPath) return []
+  const out = []
+  roots.forEach((root) => {
+    const hits = root.matches('[data-vp-field]') ? [root] : []
+    root.querySelectorAll('[data-vp-field]').forEach((el) => hits.push(el))
+    hits.forEach((el) => {
+      const f = el.getAttribute('data-vp-field')
+      if (focusPath === f || focusPath.startsWith(f + '.')) out.push(el)
+    })
+  })
+  return out
+}
+
 // Instant on-screen update. A mutation carries the whole edited document. Compare it with the
 // previous one, and for each text field that changed swap the old text for the new text inside
 // the elements that belong to that document. The router refresh that follows replaces this with
@@ -149,6 +171,7 @@ enableVisualEditing({
   // place (no full reload, scroll and state are kept); fall back to a reload if it is missing.
   refresh: (payload) => {
     const marks = payload && payload.source === 'mutation' ? patchText(payload.document) : null
+    if (marks) marks.texts.push(...focusedFieldTexts(marks.roots))
     showPending(marks)
     clearTimeout(timer)
     // Returned promise settles once the page has had time to re-render, so the Studio's own

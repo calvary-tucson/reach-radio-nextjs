@@ -44,7 +44,7 @@ export async function RecommendedTeachers() {
                   sizes="72px"
                 />
               </div>
-              <span className="text-xs md:text-[13px] text-white/75 light:text-gray-700 text-center leading-tight line-clamp-2">
+              <span className="text-xs md:text-[13px] text-white/75 light:text-gray-700 text-center leading-tight line-clamp-2" {...(teacher.editAttribute ? { 'data-vp-field': 'name' } : {})}>
                 {teacher.draftOnly && <DraftBadge inline />}
                 {teacher.name}
               </span>
