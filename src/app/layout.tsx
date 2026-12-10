@@ -21,6 +21,7 @@ import { THEME_INIT_SCRIPT } from '@/lib/theme/init-script'
 import { FALLBACK_STREAM_URL, FALLBACK_OG_IMAGE, WEB_AUDIO_STREAM_URL } from '@/lib/constants'
 import { detectMobileApp } from '@/lib/utils/mobile-app'
 import { RouteAnnouncer } from '@/components/bridge/RouteAnnouncer'
+import { draftMode } from 'next/headers'
 import './globals.css'
 
 export const viewport: Viewport = {
@@ -136,6 +137,19 @@ async function LayoutFooter() {
   )
 }
 
+const PREVIEW_LOADER = "if(window.self!==window.top){import('/_studio-preview/visual-editing.js')}"
+
+async function PreviewTools() {
+  // Dormant by default: no token means no draftMode() call and nothing rendered.
+  if (!process.env.SANITY_API_READ_TOKEN) return null
+  const { isEnabled } = await draftMode()
+  if (!isEnabled) return null
+  // No client component here: a client reference in the layout would add code to every
+  // visitor page. This tiny inline loader fetches the standalone bundle only inside the
+  // Studio iframe (build it with `npm run preview:bundle`).
+  return <script dangerouslySetInnerHTML={{ __html: PREVIEW_LOADER }} />
+}
+
 export default function RootLayout({
   children,
   modal,
@@ -179,6 +193,9 @@ export default function RootLayout({
             <GlobalSleepTimerSheet />
             <Toaster richColors position="top-center" />
             <RouteAnnouncer />
+            <Suspense>
+              <PreviewTools />
+            </Suspense>
           </TooltipProvider>
         </ThemeProvider>
       </body>

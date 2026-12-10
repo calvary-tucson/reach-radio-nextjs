@@ -12,6 +12,25 @@ const eslintConfig = defineConfig([
     files: ["src/**/*.{ts,tsx}"],
     rules: { ...jsxA11y.flatConfigs.recommended.rules },
   },
+  // Preview footprint guard: studio-preview packages may only be imported from the
+  // allowlisted preview files below, so they cannot spread into visitor-facing code.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [
+          {
+            group: ["next-sanity", "next-sanity/*", "@sanity/visual-editing", "@sanity/visual-editing/*"],
+            message: "Preview-only packages may be imported only from the allowlisted preview files (see eslint.config.mjs).",
+          },
+        ],
+      }],
+    },
+  },
+  {
+    files: ["src/app/api/draft-mode/enable/route.ts"],
+    rules: { "no-restricted-imports": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

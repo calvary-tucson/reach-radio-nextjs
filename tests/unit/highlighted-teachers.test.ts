@@ -47,6 +47,9 @@ describe('highlightedTeachersQuery', () => {
   it('filters by slug list', () => {
     expect(highlightedTeachersQuery).toContain('slug.current in $slugs')
   })
+  it('projects the document _id first, for Draft Mode click-to-edit only', () => {
+    expect(highlightedTeachersQuery).toMatch(/\{\s*_id,/)
+  })
   it('projects name, slug, title, photo, lqip', () => {
     expect(highlightedTeachersQuery).toContain('"name"')
     expect(highlightedTeachersQuery).toContain('"slug"')

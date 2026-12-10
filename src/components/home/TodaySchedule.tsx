@@ -1,8 +1,10 @@
 import { connection } from 'next/server'
 import { sanityFetch } from '@/lib/sanity/client'
+import { attachEditIds } from '@/lib/sanity/edit-attribute'
 import { scheduleQuery } from '@/lib/sanity/queries'
 import { to24h, toMinutes } from '@/lib/utils/time'
 import Image from 'next/image'
+import { DraftBadge } from '@/components/teachers/DraftMarkers'
 import { ScheduleItemLink } from '@/components/home/ScheduleItemLink'
 import dayjs from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
@@ -23,6 +25,8 @@ interface SlotItem {
   startTime: string
   endTime: string
   isMusic?: boolean
+  editAttribute?: string
+  draftOnly?: boolean
 }
 
 function isInFuture(endTime: string): boolean {
@@ -36,13 +40,15 @@ export async function TodaySchedule() {
   await connection()
   const day = dayjs().tz(TZ).format('dddd')
 
-  const raw = await sanityFetch<{
+  const rawFetched = await sanityFetch<{
+    _id?: string
     name: string
     slug: string
     title: string
     photo: string | null
     schedule: { day: string; times: { startTime: string; endTime: string }[] }[]
   }[]>(scheduleQuery, { day }, { tags: ['teachers'] })
+  const raw = await attachEditIds(rawFetched)
 
   const rawSlots: SlotItem[] = []
   for (const t of raw) {
@@ -56,6 +62,8 @@ export async function TodaySchedule() {
         time: `${time.startTime} - ${time.endTime}`,
         startTime: time.startTime,
         endTime: time.endTime,
+        editAttribute: t.editAttribute,
+        draftOnly: t.draftOnly,
       })
     }
   }
@@ -141,8 +149,8 @@ export async function TodaySchedule() {
               />
             </div>
             <div>
-              <div className="font-bold text-base">{item.title}</div>
-              <div className="uppercase text-sm text-white/70 light:text-gray-600">{item.name}</div>
+              <div className="font-bold text-base">{item.draftOnly && <DraftBadge inline />}{item.title}</div>
+              <div className="uppercase text-sm text-white/70 light:text-gray-600" {...(item.editAttribute ? { 'data-vp-field': 'name' } : {})}>{item.name}</div>
               <div className="text-sm text-white/60 light:text-gray-600">{item.time}</div>
             </div>
           </>
@@ -166,6 +174,7 @@ export async function TodaySchedule() {
             slug={item.slug}
             name={item.name}
             idx={idx}
+            {...(item.editAttribute ? { editAttribute: item.editAttribute } : {})}
           >
             {content}
           </ScheduleItemLink>

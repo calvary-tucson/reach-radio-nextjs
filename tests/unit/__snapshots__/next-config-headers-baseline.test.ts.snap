@@ -1,0 +1,35 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`next.config headers with preview env unset > matches the pre-preview snapshot exactly 1`] = `
+[
+  {
+    "headers": [
+      {
+        "key": "Strict-Transport-Security",
+        "value": "max-age=31536000; includeSubDomains; preload",
+      },
+      {
+        "key": "X-Content-Type-Options",
+        "value": "nosniff",
+      },
+      {
+        "key": "X-Frame-Options",
+        "value": "SAMEORIGIN",
+      },
+      {
+        "key": "Referrer-Policy",
+        "value": "strict-origin-when-cross-origin",
+      },
+      {
+        "key": "Permissions-Policy",
+        "value": "camera=(), microphone=(), geolocation=()",
+      },
+      {
+        "key": "Content-Security-Policy",
+        "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://cdn.sanity.io data: blob: https://www.google.com; media-src 'self' https://*.radiojar.com https://reach.radio https://reach-radio-web.pages.dev https://stream.reach.radio; connect-src 'self' https://api.sanity.io https://cdn.sanity.io https://*.radiojar.com https://www.google.com https://stream.reach.radio; font-src 'self'; object-src 'none'; frame-src https://www.google.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
+      },
+    ],
+    "source": "/(.*)",
+  },
+]
+`;

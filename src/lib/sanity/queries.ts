@@ -1,5 +1,6 @@
 export const teacherListQuery = `
   *[_type == "teacher"] | order(name.last asc) {
+    _id,
     "name": name.first + " " + name.last,
     "slug": slug.current,
     title,
@@ -11,7 +12,10 @@ export const teacherListQuery = `
 
 export const teacherDetailQuery = `
   *[_type == "teacher" && slug.current == $slug][0] {
+    _id,
     "name": name.first + " " + name.last,
+    "firstName": name.first,
+    "lastName": name.last,
     "slug": slug.current,
     title,
     subtitle,
@@ -35,6 +39,7 @@ export const teacherSlugsWithDatesQuery = `
 
 export const scheduleQuery = `
   *[_type == "teacher" && count(schedule[day == $day]) > 0] {
+    _id,
     "name": name.first + " " + name.last,
     "slug": slug.current,
     title,
@@ -48,6 +53,7 @@ export const scheduleQuery = `
 
 export const fullScheduleQuery = `
   *[_type == "teacher" && count(schedule) > 0] | order(name.last asc) {
+    _id,
     "name": name.first + " " + name.last,
     "slug": slug.current,
     title,
@@ -81,6 +87,7 @@ export const siteSettingsQuery = `
 
 export const highlightedTeachersQuery = `
   *[_type == "teacher" && slug.current in $slugs] {
+    _id,
     "name": name.first + " " + name.last,
     "slug": slug.current,
     title,

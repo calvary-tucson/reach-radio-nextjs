@@ -13,8 +13,12 @@ import { PersonSchema } from '@/components/seo/PersonSchema'
 import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd'
 import { ShowMediaBar } from '@/components/media-bar/ShowMediaBar'
 import Breadcrumbs from '@/components/global/Breadcrumbs'
+import { DraftBanner } from '@/components/teachers/DraftMarkers'
 import { TeacherDetailContent } from '@/components/teachers/TeacherDetailContent'
 import { TeacherDetailSkeleton } from '@/components/skeletons/TeacherDetailSkeleton'
+import { stegaClean } from '@sanity/client/stega'
+import { isDraftMode, getPublishedTeacherIds, isDraftOnlyId } from '@/lib/sanity/draft'
+import { attachEditIds, teacherPhotoEditAttribute, teacherScheduleEditAttribute } from '@/lib/sanity/edit-attribute'
 
 
 interface Props {
@@ -25,7 +29,7 @@ const getTeacher = cache(async (slug: string): Promise<TeacherDetail | null> => 
   return sanityFetch<TeacherDetail | null>(
     teacherDetailQuery,
     { slug },
-    { tags: ['teachers'] }
+    { tags: ['teachers'], stega: true }
   )
 })
 
@@ -44,7 +48,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const teacher = await getTeacher(slug)
+  const teacher = stegaClean(await getTeacher(slug))
   if (!teacher) return { title: 'Teacher Not Found' }
   const description = `Listen to ${teacher.name}${teacher.title ? ` — ${teacher.title}` : ''} on Reach Radio Tucson 106.7FM / 690AM`
   return {
@@ -68,35 +72,45 @@ async function TeacherContent({ params }: Props) {
   ])
 
   if (!teacher) notFound()
+  const cleanTeacher = stegaClean(teacher)
+  const draftOnlyForPage = (await isDraftMode()) && isDraftOnlyId(teacher._id, await getPublishedTeacherIds())
 
-  const relatedTeachers = sortByHighlightedOrder(highlightedRaw, HIGHLIGHTED_TEACHER_SLUGS)
-    .filter((t) => t.slug !== slug)
-    .slice(0, 8)
+  const relatedTeachers = await attachEditIds(
+    sortByHighlightedOrder(highlightedRaw, HIGHLIGHTED_TEACHER_SLUGS)
+      .filter((t) => t.slug !== slug)
+      .slice(0, 8)
+  )
 
   return (
     <>
       <BreadcrumbJsonLd items={[
         { name: 'Home', url: '/' },
         { name: 'Teachers', url: '/teachers' },
-        { name: teacher.name, url: `/teachers/${teacher.slug}` },
+        { name: cleanTeacher.name, url: `/teachers/${cleanTeacher.slug}` },
       ]} />
       <PersonSchema
-        name={teacher.name}
-        jobTitle={teacher.title}
-        imageUrl={teacher.photo ?? undefined}
-        url={`https://reach.radio/teachers/${teacher.slug}`}
-        description={`Listen to ${teacher.name} on Reach Radio Tucson`}
+        name={cleanTeacher.name}
+        jobTitle={cleanTeacher.title}
+        imageUrl={cleanTeacher.photo ?? undefined}
+        url={`https://reach.radio/teachers/${cleanTeacher.slug}`}
+        description={`Listen to ${cleanTeacher.name} on Reach Radio Tucson`}
         knowsAbout={['Bible Teaching', 'Christian Ministry', 'Gospel']}
-        sameAs={teacher.links?.map((l) => l.url)}
+        sameAs={cleanTeacher.links?.map((l) => l.url)}
       />
       <Breadcrumbs
         variant="standalone"
         items={[
           { name: 'Teachers', url: '/teachers' },
-          { name: teacher.name, url: `/teachers/${teacher.slug}` },
+          { name: cleanTeacher.name, url: `/teachers/${cleanTeacher.slug}` },
         ]}
       />
-      <TeacherDetailContent teacher={teacher} relatedTeachers={relatedTeachers} />
+      {draftOnlyForPage && <DraftBanner />}
+      <TeacherDetailContent
+        teacher={teacher}
+        relatedTeachers={relatedTeachers}
+        photoEditAttribute={await teacherPhotoEditAttribute(teacher)}
+        scheduleEditAttribute={await teacherScheduleEditAttribute(teacher)}
+      />
     </>
   )
 }

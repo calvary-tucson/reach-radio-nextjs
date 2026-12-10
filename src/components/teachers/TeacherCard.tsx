@@ -2,6 +2,7 @@ import { ViewTransition } from 'react'
 import Link from 'next/link'
 import { CalendarDays } from 'lucide-react'
 import type { TeacherSummary } from '@/lib/sanity/types'
+import { DraftBadge } from '@/components/teachers/DraftMarkers'
 import { TeacherAvatar } from '@/components/teachers/primitives/TeacherAvatar'
 
 interface TeacherCardProps {
@@ -30,12 +31,14 @@ export function TeacherCard({
         shape="rounded"
         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
       />
+      {teacher.draftOnly && <DraftBadge />}
     </div>
   )
 
   return (
     <Link
       href={`/teachers/${teacher.slug}`}
+      data-sanity={teacher.editAttribute}
       aria-label={teacher.title ? `${teacher.name} — ${teacher.title}` : teacher.name}
       transitionTypes={['nav-forward']}
       onNavigate={onNavigate}
@@ -46,7 +49,7 @@ export function TeacherCard({
         <ViewTransition name={`teacher-${teacher.slug}`}>{avatarEl}</ViewTransition>
       ) : avatarEl}
       <div className="px-[11px] md:px-3 pt-[9px] md:pt-3 pb-[11px] md:pb-3">
-        <p className="text-white light:text-gray-900 font-bold text-[13px] md:text-sm leading-snug" aria-hidden="true">
+        <p className="text-white light:text-gray-900 font-bold text-[13px] md:text-sm leading-snug" aria-hidden="true" {...(teacher.editAttribute ? { 'data-vp-field': 'name' } : {})}>
           {teacher.name}
         </p>
         {teacher.title && (

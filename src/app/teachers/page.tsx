@@ -9,6 +9,7 @@ import { PassiveSearchBar } from '@/components/global/PassiveSearchBar'
 import { RecommendedTeachers } from '@/components/teachers/RecommendedTeachers'
 import { RecommendedTeachersSkeleton } from '@/components/skeletons/RecommendedTeachersSkeleton'
 import { TeacherGridSkeleton } from '@/components/skeletons/TeacherCardSkeleton'
+import { attachEditIds } from '@/lib/sanity/edit-attribute'
 
 const OG_IMAGE = 'https://cdn.sanity.io/images/bk05c6rl/production/5891a2050443dc125c47c8607419caf3afaa21a5-1024x1024.jpg'
 
@@ -31,13 +32,17 @@ export const metadata: Metadata = {
 
 async function TeachersContent() {
   const [teachers, scheduleTeachers] = await Promise.all([
-    sanityFetch<TeacherSummary[]>(teacherListQuery, {}, { tags: ['teachers'] }),
-    sanityFetch<TeacherWithSchedule[]>(fullScheduleQuery, {}, { tags: ['teachers'] }),
+    sanityFetch<Array<TeacherSummary & { _id?: string }>>(teacherListQuery, {}, { tags: ['teachers'] }),
+    sanityFetch<Array<TeacherWithSchedule & { _id?: string }>>(fullScheduleQuery, {}, { tags: ['teachers'] }),
+  ])
+  const [teachersWithIds, scheduleWithIds] = await Promise.all([
+    attachEditIds(teachers),
+    attachEditIds(scheduleTeachers),
   ])
   return (
     <TeachersClientView
-      teachers={teachers}
-      scheduleTeachers={scheduleTeachers}
+      teachers={teachersWithIds}
+      scheduleTeachers={scheduleWithIds}
     />
   )
 }
