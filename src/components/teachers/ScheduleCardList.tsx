@@ -76,7 +76,7 @@ export function ScheduleCardList({ slots, currentTime, onSelect, compact = false
                 sizes={avatarPx}
               />
               <div className="flex-1 min-w-0">
-                <p className={`text-white light:text-gray-900 font-semibold truncate ${compact ? 'text-xs' : 'text-sm'}`}>
+                <p className={`text-white light:text-gray-900 font-semibold truncate ${compact ? 'text-xs' : 'text-sm'}`} {...(slot.teacher.editAttribute ? { 'data-vp-field': 'name' } : {})}>
                   {slot.teacher.draftOnly && <DraftBadge inline />}
                   {slot.teacher.name}
                 </p>

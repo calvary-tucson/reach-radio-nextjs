@@ -211,7 +211,7 @@ export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLev
                     shape="circle"
                     sizes="48px"
                   />
-                  <span className="text-sm text-white/80 light:text-gray-700 text-center line-clamp-2 leading-tight">
+                  <span className="text-sm text-white/80 light:text-gray-700 text-center line-clamp-2 leading-tight" {...(t.editAttribute ? { 'data-vp-field': 'name' } : {})}>
                     {t.name}
                   </span>
                 </TeacherModalLink>
