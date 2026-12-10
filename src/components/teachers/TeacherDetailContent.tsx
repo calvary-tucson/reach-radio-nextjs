@@ -94,7 +94,10 @@ export function TeacherDetailContent({ teacher, relatedTeachers = [], headingLev
 
           {/* Name + title */}
           <div className={cn("px-4 mb-[10px]", !isOverlay && "md:px-0")}>
-            <Heading className="text-[26px] md:text-3xl font-extrabold tracking-tight">
+            <Heading
+              className="text-[26px] md:text-3xl font-extrabold tracking-tight"
+              {...(photoEditAttribute ? { 'data-vp-field': 'name' } : {})}
+            >
               {teacher.firstName && teacher.lastName ? (
                 <>
                   <span>{teacher.firstName}</span> <span>{teacher.lastName}</span>
