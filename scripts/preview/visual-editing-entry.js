@@ -22,15 +22,19 @@ function textLeaves(value, path, out) {
 function escapeRe(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
+// Returns the elements that belong to the edited document, plus the text elements whose text
+// was swapped, so the pending skeleton can mark exactly the spot that is changing.
 function patchText(doc) {
-  if (!doc || !doc._id) return
+  const result = { roots: [], texts: [] }
+  if (!doc || !doc._id) return result
   const baseId = doc._id.replace(/^drafts\./, '')
   const now = {}
   textLeaves(doc, '', now)
   const before = previousDocs.get(baseId)
   previousDocs.set(baseId, now)
-  if (!before) return
   const roots = document.querySelectorAll('[data-sanity*="' + baseId + '"]')
+  result.roots = Array.from(roots)
+  if (!before) return result
   for (const path of Object.keys(now)) {
     const oldText = before[path]
     const newText = now[path]
@@ -42,11 +46,13 @@ function patchText(doc) {
         if (re.test(n.nodeValue)) {
           re.lastIndex = 0
           n.nodeValue = n.nodeValue.replace(re, (m, lead) => lead + newText)
+          if (n.parentElement) result.texts.push(n.parentElement)
         }
         re.lastIndex = 0
       }
     })
   }
+  return result
 }
 
 // Lets the Studio follow the preview's page (address bar, document list) and lets the Studio
@@ -84,23 +90,56 @@ const historyAdapter = {
   },
 }
 
-// Small "Updating" pill so editors know a change is on its way. Lives only in this Studio-only bundle.
+// "Pending" feedback so editors know a change is on its way: a progress bar across the top, an
+// "Updating…" pill, a dashed outline plus dim on the edited card, and a shimmer in place of the
+// changed text. Approved mock: owner-visuals/reach-radio-nextjs/preview-skeleton/v1-mock.html.
+// Lives only in this Studio-only bundle.
 const waiting = []
 let pill
-function showPill() {
+let bar
+let styleTag
+const PENDING_CSS =
+  '[data-vp-pending]{opacity:.7;outline:2px dashed #8bd450;outline-offset:3px}' +
+  '[data-vp-skel],[data-vp-skel] *{color:transparent!important}' +
+  '[data-vp-skel]{background:linear-gradient(90deg,#4a5360 25%,#6b7685 50%,#4a5360 75%);' +
+  'background-size:200% 100%;animation:vp-sh 1.2s linear infinite;border-radius:4px}' +
+  '@keyframes vp-sh{to{background-position:-200% 0}}' +
+  '@keyframes vp-run{0%{width:5%}100%{width:95%}}' +
+  '@media (prefers-reduced-motion:reduce){[data-vp-skel]{animation:none!important}.vp-bar{animation:none!important;width:60%!important}}'
+function showPending(marks) {
+  if (!styleTag) {
+    styleTag = document.createElement('style')
+    styleTag.textContent = PENDING_CSS
+  }
+  if (!styleTag.isConnected) document.head.appendChild(styleTag)
+  if (!bar) {
+    bar = document.createElement('div')
+    bar.className = 'vp-bar'
+    bar.style.cssText =
+      'position:fixed;top:0;left:0;height:3px;width:5%;background:#8bd450;z-index:2147483000;' +
+      'pointer-events:none;animation:vp-run 1.4s ease-in-out infinite'
+  }
+  if (!bar.isConnected) document.body.appendChild(bar)
   if (!pill) {
     pill = document.createElement('div')
     pill.textContent = 'Updating…'
     pill.setAttribute('role', 'status')
     pill.style.cssText =
       'position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:9999px;' +
-      'background:#111827;color:#fff;font:600 12px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);' +
+      'background:#8bd450;color:#10200a;font:600 12px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);' +
       'pointer-events:none'
   }
   if (!pill.isConnected) document.body.appendChild(pill)
+  if (marks) {
+    marks.roots.forEach((el) => el.setAttribute('data-vp-pending', ''))
+    marks.texts.forEach((el) => el.setAttribute('data-vp-skel', ''))
+  }
 }
-function hidePill() {
+function hidePending() {
   if (pill && pill.isConnected) pill.remove()
+  if (bar && bar.isConnected) bar.remove()
+  document.querySelectorAll('[data-vp-pending]').forEach((el) => el.removeAttribute('data-vp-pending'))
+  document.querySelectorAll('[data-vp-skel]').forEach((el) => el.removeAttribute('data-vp-skel'))
 }
 
 enableVisualEditing({
@@ -109,8 +148,8 @@ enableVisualEditing({
   // Draft edits arrive as source "mutation". Ask the Next.js router to re-render the page in
   // place (no full reload, scroll and state are kept); fall back to a reload if it is missing.
   refresh: (payload) => {
-    if (payload && payload.source === 'mutation') patchText(payload.document)
-    showPill()
+    const marks = payload && payload.source === 'mutation' ? patchText(payload.document) : null
+    showPending(marks)
     clearTimeout(timer)
     // Returned promise settles once the page has had time to re-render, so the Studio's own
     // refresh indicator stays on until then too. Earlier calls settle together with the last.
@@ -120,7 +159,7 @@ enableVisualEditing({
       if (router && typeof router.refresh === 'function') router.refresh()
       else window.location.reload()
       setTimeout(() => {
-        hidePill()
+        hidePending()
         waiting.splice(0).forEach((resolve) => resolve())
       }, 1400)
     }, 150)
